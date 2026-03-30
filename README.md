@@ -4,89 +4,9 @@
 
 ## Quick Start
 
-### Run with Node.js
-```bash
-npm install
-npm run build
-npm start        # runs the MCP server (dist/index.js) over stdio
-```
+### MCP clients (Cursor, Cline, Codex CLI, etc.)
 
-The server caches fetched mail in `./maildir` by default. Override with `LORE_MCP_MAILDIR=/path/to/maildir`. During development you can use `npm run dev` to execute the TypeScript entry via ts-node.
-
-### Run directly from GitHub with npx
-If you do not want a full clone, run the MCP server directly from the Git URL:
-
-```bash
-npx -y github:manorit2001/lore-mcp#master
-```
-
-This still runs over stdio, so MCP clients can use `command: "npx"` plus args. First run may take longer because `prepare` builds TypeScript before launch.
-
-By default the server prints a startup banner to stderr: `lore-mcp server started (stdio transport)`. Set `LORE_MCP_SILENT_STARTUP=1` to disable it.
-
-For reproducible setups, pin a tag or commit instead of `#master`.
-
-### Run with Docker
-```bash
-docker build -t lore-mcp .
-docker run --rm -it lore-mcp
-```
-
-Mount a persistent Maildir if you want cache reuse:
-```bash
-docker run --rm -it -v "$PWD/maildir:/data/maildir" lore-mcp
-```
-
-## Connect to an MCP Client
-
-### Claude Code CLI (global config)
-Edit `~/.claude.json` so every project can reach the server. This example runs the Docker image directly (no wrapper) and persists the Maildir cache under `~/.cache/lore-mcp`.
-
-```json
-{
-  "mcpServers": {
-    "lore-mcp": {
-      "command": "docker",
-      "args": [
-        "run",
-        "--rm",
-        "-i",
-        "-v",
-        "/home/you/.cache/lore-mcp:/data/maildir",
-        "lore-mcp"
-      ],
-      "env": {
-        "LORE_BASE": "https://lore.kernel.org",
-        "LORE_SCOPE": "all"
-      }
-    }
-  }
-}
-```
-
-Replace `/home/you` with your home directory. Restart Claude Code CLI (new shell) so it picks up the change. Claude streams requests over stdio, so keep the `-i` flag in place.
-
-### Claude Desktop
-Use either the Node entry point or the Docker image.
-
-**Node**
-```bash
-claude mcp add lore-mcp node /absolute/path/to/lore-mcp/dist/index.js
-claude mcp list    # confirm registration
-```
-
-**Docker**
-```bash
-claude mcp add lore-mcp docker run --rm -i \
-  -v /absolute/path/to/maildir:/data/maildir \
-  lore-mcp
-```
-Adjust the volume path so Claude can persist cache data. Restart Claude Desktop after adding the server.
-
-### Other MCP clients (Cursor, Cline, Codex CLI, etc.)
-Configure a server that runs `node /absolute/path/to/lore-mcp/dist/index.js` (or the Docker command above) and pass any desired environment variables (see below). Once registered, call `list_scopes` or read the `mcp://lore-mcp/scopes` resource to verify the connection.
-
-You can also use `npx` + Git URL without cloning locally:
+You can use `npx` + Git URL without cloning locally:
 
 ```json
 {
@@ -97,6 +17,26 @@ You can also use `npx` + Git URL without cloning locally:
     "LORE_SCOPE": "all"
   }
 }
+```
+
+### Run with Node.js
+```bash
+npm install
+npm run build
+npm start        # runs the MCP server (dist/index.js) over stdio
+```
+
+The server caches fetched mail in `./maildir` by default. Override with `LORE_MCP_MAILDIR=/path/to/maildir`. During development you can use `npm run dev` to execute the TypeScript entry via ts-node.
+
+### Run with Docker
+```bash
+docker build -t lore-mcp .
+docker run --rm -it lore-mcp
+```
+
+Mount a persistent Maildir if you want cache reuse:
+```bash
+docker run --rm -it -v "$PWD/maildir:/data/maildir" lore-mcp
 ```
 
 ## Tools at a Glance
